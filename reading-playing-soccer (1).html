@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IELTS Reading: Playing soccer</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #000000;
+        font-size: 15px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+    /* ---------- TOP BAR (giống thanh tiêu đề bài thi IELTS trên máy) ---------- */
+    .topbar {
+        flex: 0 0 auto;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #d0d0d0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 18px; }
+    .logo {
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 1px;
+        color: #d4002a;
+    }
+    .candidate { font-size: 14px; color: #333; }
+    .candidate a { color: #0b57d0; font-weight: 700; text-decoration: none; }
+    .candidate a:hover { text-decoration: underline; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .score { font-weight: 700; border: 1px solid #000; padding: 3px 10px; }
+    .btn-reset {
+        font-family: inherit; font-size: 13px;
+        background: #fff; border: 1px solid #767676; padding: 4px 12px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #f0f0f0; }
+
+    /* ---------- PART BAR ---------- */
+    .part-bar {
+        flex: 0 0 auto;
+        background: #f1f2ec;
+        border-bottom: 1px solid #d0d0d0;
+        padding: 10px 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .part-bar strong { font-size: 15px; }
+
+    /* ---------- MAIN SPLIT ---------- */
+    .dashboard {
+        flex: 1 1 auto;
+        display: flex;
+        min-height: 0;
+    }
+    .reading-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+    .divider {
+        flex: 0 0 8px;
+        background: #e5e5e5;
+        border-left: 1px solid #d0d0d0;
+        border-right: 1px solid #d0d0d0;
+    }
+    .quiz-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+
+    .reading-panel h1 {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .reading-panel p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    /* ---------- QUESTIONS ---------- */
+    .q-block { margin-bottom: 36px; }
+    .q-block h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .q-instr { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+    .q-instr p { margin-bottom: 4px; }
+    .tfng-key { margin: 10px 0 0; border-collapse: collapse; }
+    .tfng-key td { padding: 2px 14px 2px 0; vertical-align: top; }
+
+    .notes-box {
+        border: 1px solid #000;
+        padding: 18px 22px;
+        line-height: 2.3;
+        font-size: 15px;
+    }
+    .notes-box h3 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .notes-box h4 { font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .notes-box ul { list-style: none; padding-left: 4px; }
+    .notes-box li { display: block; padding-left: 16px; text-indent: -16px; }
+    .notes-box li::before { content: "•"; display: inline-block; width: 16px; text-indent: 0; }
+
+    .gap {
+        display: inline-block;
+        width: 96px;
+        height: 26px;
+        padding: 0 4px;
+        margin: 0 3px;
+        border: 1px solid #767676;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+        vertical-align: middle;
+        text-indent: 0;
+        background: #fff;
+        color: #000;
+    }
+    .gap::placeholder { color: #000; font-weight: 700; }
+    .gap:focus { outline: 2px solid #0b57d0; outline-offset: 0; border-color: #0b57d0; }
+    .gap:disabled { color: #000; background: #fff; }
+    .gap.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .gap.wrong { border: 2px solid #d4002a; background: #fdecee; }
+
+    .tf-item { margin-bottom: 20px; }
+    .tf-item.active { background: #fbfbf6; }
+    .tf-stmt { font-size: 15px; line-height: 1.6; margin-bottom: 6px; }
+    .tf-stmt b { margin-right: 6px; }
+    .tf-options { display: flex; flex-direction: column; gap: 2px; padding-left: 22px; }
+    .tf-options label {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 15px; cursor: pointer; padding: 3px 6px; width: fit-content;
+    }
+    .tf-options label:hover { background: #f1f2ec; }
+    .tf-options input { width: 16px; height: 16px; accent-color: #000; }
+    .tf-options label.is-correct { background: #e9f6ec; font-weight: 700; }
+    .tf-options label.is-wrong { background: #fdecee; text-decoration: line-through; }
+
+    /* ---------- GIẢI THÍCH TIẾNG VIỆT ---------- */
+    .exp {
+        display: none;
+        margin-top: 10px;
+        border: 1px solid #d0d0d0;
+        border-left: 4px solid #767676;
+        background: #fafafa;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .exp.show { display: block; }
+    .exp.ok { border-left-color: #1e8e3e; }
+    .exp.bad { border-left-color: #d4002a; }
+    .exp .verdict { font-weight: 700; margin-bottom: 6px; }
+    .exp.ok .verdict { color: #1e8e3e; }
+    .exp.bad .verdict { color: #d4002a; }
+    .exp p { margin-bottom: 4px; }
+    .exp .quote {
+        font-style: italic;
+        background: #fff;
+        border: 1px dashed #c8c8c8;
+        padding: 6px 10px;
+        margin: 6px 0;
+    }
+    .exp .tip { color: #6b4e00; background: #fff8e1; padding: 4px 8px; margin-top: 6px; }
+    .notes-exp-title { font-weight: 700; font-size: 16px; margin: 20px 0 6px; display: none; }
+    .notes-exp-title.show { display: block; }
+
+    .summary {
+        display: none;
+        border: 2px solid #000;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    .summary.show { display: block; }
+
+    /* ---------- BOTTOM NAV ---------- */
+    .navbar {
+        flex: 0 0 auto;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+        border-top: 1px solid #d0d0d0;
+        background: #ffffff;
+    }
+    .nav-part { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-part > span { font-weight: 700; margin-right: 8px; font-size: 14px; }
+    .nav-num {
+        width: 28px; height: 28px;
+        font-family: inherit; font-size: 13px;
+        border: 1px solid #767676; background: #fff; cursor: pointer;
+    }
+    .nav-num:hover { border-color: #000; }
+    .nav-num.answered { background: #e5e5e5; border-color: #333; font-weight: 700; }
+    .nav-num.correct { background: #1e8e3e; border-color: #1e8e3e; color: #fff; }
+    .nav-num.wrong { background: #d4002a; border-color: #d4002a; color: #fff; }
+
+    .btn-submit {
+        font-family: inherit; font-size: 14px; font-weight: 700;
+        background: #000; color: #fff; border: 1px solid #000;
+        padding: 8px 18px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-submit:hover { background: #333; }
+    .btn-submit:disabled { background: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; }
+
+    /* ---------- HIGHLIGHT & NOTES ---------- */
+    mark.hl { background: #ffeb3b; color: inherit; cursor: pointer; padding: 0; }
+    mark.hl.has-note { background: #cfe3ff; border-bottom: 2px solid #0b57d0; }
+    mark.hl.note-end::after { content: "📝"; font-size: 11px; margin-left: 2px; }
+    .hl-menu, .note-pop {
+        position: fixed; display: none; z-index: 1000;
+        background: #fff; border: 1px solid #767676;
+        box-shadow: 0 3px 10px rgba(0,0,0,.2);
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .hl-menu button {
+        display: block; width: 100%; min-width: 120px; text-align: left;
+        padding: 8px 16px; border: none; background: #fff;
+        font: 14px Arial, Helvetica, sans-serif; cursor: pointer;
+    }
+    .hl-menu button:hover { background: #e8eef9; }
+    .hl-menu button + button { border-top: 1px solid #eee; }
+    .note-pop { padding: 10px; width: 270px; }
+    .note-pop .np-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .note-pop .np-quote { font-size: 12px; color: #555; font-style: italic; margin-bottom: 6px; max-height: 40px; overflow: hidden; }
+    .note-pop textarea {
+        width: 100%; height: 90px; resize: vertical; padding: 6px;
+        font: 14px Arial, Helvetica, sans-serif; border: 1px solid #767676;
+    }
+    .note-pop .np-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    .note-pop .np-actions button { font: 13px Arial; padding: 4px 12px; border: 1px solid #767676; background: #fff; cursor: pointer; }
+    .note-pop .np-actions .np-save { background: #000; color: #fff; border-color: #000; }
+    .part-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hl-hint { font-size: 12px; color: #666; }
+
+    @media (max-width: 900px) {
+        body { overflow: auto; height: auto; display: block; }
+        .dashboard { flex-direction: column; }
+        .reading-panel, .quiz-panel { width: 100%; padding: 20px; overflow: visible; }
+        .divider { flex: 0 0 8px; border: none; border-top: 1px solid #d0d0d0; border-bottom: 1px solid #d0d0d0; }
+        .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+        .navbar { position: sticky; bottom: 0; height: auto; padding: 8px 12px; flex-wrap: wrap; }
+        .candidate { font-size: 13px; }
+    }
+
+    .passage-sub { text-align: center; font-style: italic; font-size: 15px; margin: -12px 0 20px; color: #333; }
+    .reading-panel p .para-letter { font-weight: 700; margin-right: 8px; }
+    .reading-panel p.bullet { padding-left: 22px; text-indent: -14px; }
+    .notes-box p { margin: 6px 0; line-height: 2.3; }
+    .mc-question { font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .opt-list { margin: 6px 0 0 0; padding-left: 0; list-style: none; }
+    .opt-list li { margin-bottom: 4px; }
+    .tf-options label b { margin-right: 2px; }
+    .list-box { border: 1px solid #000; padding: 10px 18px; margin: 6px 0 16px; width: fit-content; max-width: 100%; line-height: 1.7; font-size: 15px; }
+    .list-box h3 { text-align: center; font-size: 15px; margin-bottom: 4px; }
+    .list-box .li { display: flex; gap: 12px; }
+    .list-box .li b { min-width: 30px; }
+    .sel-item { margin-bottom: 12px; }
+    .sel-row { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+    .sel-row > b { min-width: 22px; }
+    .sel-row > span { flex: 0 1 auto; }
+    .sel-row select { font: 14px Arial, Helvetica, sans-serif; height: 28px; min-width: 84px; border: 1px solid #767676; background: #fff; padding: 0 4px; cursor: pointer; }
+    .sel-row select:focus { outline: 2px solid #0b57d0; }
+    .sel-row select.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .sel-row select.wrong { border: 2px solid #d4002a; background: #fdecee; }
+    .sel-row select:disabled { color: #000; opacity: 1; }
+  .nt{line-height:2.1}
+  .nt .gap{width:130px}
+  .nt .nt-h{font-weight:700;margin:10px 0 2px}
+  .nt ul{padding-left:22px;margin:0}
+  .ntab{border-collapse:collapse;line-height:2.1}
+  .ntab td{vertical-align:top;padding:2px 10px 2px 0}
+  .ntab td:first-child{font-weight:700;white-space:nowrap}
+  .grid-tbl{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:15px}
+  .grid-tbl th,.grid-tbl td{border:1px solid #bbb;text-align:center;padding:0}
+  .grid-tbl th{background:#f1f2ec;padding:6px 0;width:38px}
+  .grid-tbl th:first-child{width:auto}
+  .grid-tbl td.grid-q{text-align:left;padding:8px 10px;line-height:1.45}
+  .grid-tbl td.grid-q b{margin-right:6px}
+  .grid-tbl label{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:40px;cursor:pointer}
+
+  .grid-tbl input{margin:0;width:16px;height:16px;cursor:pointer}
+  .grid-tbl td:has(label.is-correct){background:#d8f0dd}
+  .grid-tbl td:has(label:hover){background:#f1f2ec}
+  .grid-tbl td:has(label.is-wrong){background:#f8d7db}
+  .multi-opts{flex-direction:column;align-items:flex-start}
+  .multi-opts label{align-items:flex-start}
+  .multi-opts input{margin-top:3px}
+  .multi-opts label span{flex:1;margin-left:6px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <span class="logo">IELTS</span>
+        <span class="candidate"><a href="https://www.facebook.com/nvtielts/" target="_blank" rel="noopener">Nguyễn Văn Thắng</a></span>
+    </div>
+    <div class="topbar-right">
+        <span class="score" id="scoreDisplay">0 / 13</span>
+        <button class="btn-reset" id="resetQuizBtn">Làm lại</button>
+    </div>
+</header>
+
+<div class="part-bar">
+    <div><strong>Part 2</strong><br>Read the text and answer questions 14–26.</div>
+</div>
+
+<main class="dashboard">
+    <section class="reading-panel">
+<h1>Playing soccer</h1>
+<p style="text-align:center;font-style:italic">Street soccer vs. organized youth leagues in the USA</p>
+<p><span class="para-letter">A</span>Street soccer, as its name implies, is an informal variation of the sport, often played on the street, particularly in urban areas. There are many reasons for the widespread popularity of street soccer. Unlike its more structured counterpart, youth soccer, no large space is needed, and goal posts, corner markers, and marked lines, associated with the formal game, are typically absent, as are game officials or referees. Another attraction of street soccer is that it is played frequently and competitively, but does not necessarily require standard 11-a-side teams or fixed playing positions. Unlike youth soccer, inexperienced street soccer players rarely learn from repetitive technical and tactical drills. Instead, they learn from their poor performance in competition, unconscious of the skills they are nonetheless developing, and without older adults or coaches present. Players learn without effort through playing the game, and soon attain an almost natural feeling for the sport.</p>
+<p><span class="para-letter">B</span>However, there are lots of cities in the world today where conditions are such that street soccer is no longer possible. Congested traffic now dominates where games were once played. Parks and open fields are used as hangouts for older teenagers with other interests. Add to this the requirement in many localities for official permits to use public spaces and the managed schedules that many young people have today, and spontaneous play of any kind is hard to imagine.</p>
+<p><span class="para-letter">C</span>In spite of all these obstacles, which are probably solvable in most instances, there is another sociological explanation of why in many places street soccer doesn't enjoy the same popularity it once did. In his book <i>How Soccer Explains the World</i>, US writer Franklin Foer observes: ‘But for all the talk of freedom, the 1960s parenting style had a far less relaxed side too. Like the 1960s consumer movement which brought seat belts and airbags to cars, the (youth) soccer movement felt like it could create a set of regulations that would protect both the child's body and mind from damage. Soccer leagues like the one I played in as a child handed out “participation” prizes to every player, no matter how few games his (or her) team won. While most of the world accepts the practice of using your head to hit the ball as an essential element of the game, some (youth) soccer parents have worried over the potential for injury to the brain. An entire industry grew up to manufacture protective headgear... Even though very little medical evidence supports this fear, some youth leagues prohibited heading the ball altogether.’</p>
+<p><span class="para-letter">D</span>A growing body of people don't believe street soccer involves a legitimate educational method. They argue that children need to be taught by experts. Youth soccer instruction now begins with four-year-olds, so that they will have an advantage as six-year-olds. This need to get ahead brings with it a fear of falling behind that only expert instruction can prevent. This type of instruction leaves no room for the trial and error approach of street soccer.</p>
+<p><span class="para-letter">E</span>One of the basic ideas of street soccer is that young players are assigned a particular role by a better player and are expected to play for the good of the team. Such an assignment runs counter to the idea of youth soccer that every child needs to learn every position and will benefit from doing so. In street soccer, you fill the role that you are best suited to at a particular time. While this role assignment can change from game to game, the purpose is always the same: to get the best out of each individual at any given moment.</p>
+<p><span class="para-letter">F</span>In street soccer, children learn important lessons about patience, understanding that they must wait their turn and that they are not automatically entitled to make decisions or be heard simply because they show up. Positions of responsibility are earned through competition within the team, and younger players must bide their time to attain these roles. In youth soccer, however, with its overly democratic values, youngsters are guaranteed their time in the spotlight. Whether it's their turn to be captain, to play a central position or to take a crucial shot, youth soccer players come to believe that hard work and patience aren't really necessary.</p>
+<p><span class="para-letter">G</span>Not only does every youth soccer player get a chance, it is assumed that each individual has played well. 'Everyone's a winner; no one's a loser' is a guiding principle of youth soccer. This ensures each individual goes away positive about themselves. No one can leave a game or a practice feeling bad. But, if there really are no losers, then why try at all? Since giving less than your best receives the same reward as giving your best, why go to any extra effort? In street soccer, every game results in a winner and a loser and everyone knows who is who. Losing a game is a common experience and players learn early on how to handle this. As a result, unlike most youth soccer players, they acquire resilience. A further difference between these two strands of soccer is that in street soccer a formal record is not kept. You can lose one day and win the next. The results are only temporary and are forgotten within minutes of the end of the match. But in organized youth soccer, the position each person plays and the results are formally noted and maintained throughout a season.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="quiz-panel" id="quizPanel">
+        <div class="summary" id="summary"></div>
+        <div id="quiz-container"></div>
+    </section>
+</main>
+
+<footer class="navbar">
+    <div class="nav-part" id="navPart"><span>Part 2</span></div>
+    <button class="btn-submit" id="navSubmitBtn">Nộp bài</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="hl-menu" id="hlMenu"></div>
+<div class="note-pop" id="notePop">
+    <div class="np-title">Notes</div>
+    <div class="np-quote" id="npQuote"></div>
+    <textarea id="npText" placeholder="Ghi chú của bạn..."></textarea>
+    <div class="np-actions">
+        <button id="npDelete">Delete</button>
+        <button id="npCancel">Cancel</button>
+        <button class="np-save" id="npSave">Save</button>
+    </div>
+</div>
+
+<script>
+    const LET = 'ABCDEFG'.split('');
+    const TEST = {
+        part: 2,
+        answers: {
+            14: `E`, 15: `C`, 16: `F`, 17: `B`, 18: `G`, 19: `D`,
+            20: `C`, 21: `E`, 22: `B`, 23: `D`,
+            24: [`principle`], 25: [`reward`], 26: [`record`]
+        },
+        blocks: [
+            {
+                type: 'grid', title: `Questions 14–19`, options: LET,
+                instr: `<p>Reading Passage 2 has seven sections, <b>A–G</b>.</p><p>Which section contains the following information?</p><p>Write the correct letter, <b>A–G</b>, in boxes 14–19 on your answer sheet.</p>`,
+                items: [
+                    { n: 14, text: `a contrast between the ways young players gain experience of playing different positions` },
+                    { n: 15, text: `examples outside sport of greater emphasis on individual safety` },
+                    { n: 16, text: `a description of methods of selection for leadership on soccer teams` },
+                    { n: 17, text: `details of urban changes that discourage street soccer` },
+                    { n: 18, text: `a mention of the lesson that failure teaches street soccer players` },
+                    { n: 19, text: `an explanation of why youth soccer emphasises the need for coaches` }
+                ]
+            },
+            {
+                type: 'multi', title: `Questions 20 and 21`, nums: [20, 21], correct: ['C', 'E'],
+                instr: `<p>Choose <b>TWO</b> letters, <b>A–E</b>.</p><p>Write the correct letters in boxes 20 and 21 on your answer sheet.</p>`,
+                question: `The list below gives some possible reasons for the popularity of street soccer.<br>Which <strong>TWO</strong> of these reasons are mentioned by the writer of the passage?`,
+                options: [
+                    { v: 'A', label: `Many famous soccer players got their start in street soccer.` },
+                    { v: 'B', label: `Young people can begin playing street soccer at a very early age.` },
+                    { v: 'C', label: `You do not need elaborate facilities to play street soccer.` },
+                    { v: 'D', label: `Inexperienced street soccer players are not criticised for mistakes.` },
+                    { v: 'E', label: `Street soccer teams can have varying numbers of players.` }
+                ]
+            },
+            {
+                type: 'multi', title: `Questions 22 and 23`, nums: [22, 23], correct: ['B', 'D'],
+                instr: `<p>Choose <b>TWO</b> letters, <b>A–E</b>.</p><p>Write the correct letters in boxes 22 and 23 on your answer sheet.</p>`,
+                question: `The list below gives some possible results of the 1960s parenting style.<br>Which <strong>TWO</strong> of these results are mentioned by Franklin Foer in <i>How Soccer Explains the World</i>?`,
+                options: [
+                    { v: 'A', label: `Participation in youth soccer became much more expensive.` },
+                    { v: 'B', label: `Some youth soccer leagues adopted more restrictive rules of play.` },
+                    { v: 'C', label: `Fewer young people joined youth soccer teams.` },
+                    { v: 'D', label: `Youth soccer players were sometimes rewarded for simply playing in games.` },
+                    { v: 'E', label: `Soccer equipment manufacturers directed advertising towards parents.` }
+                ]
+            },
+            {
+                type: 'notes', title: `Questions 24–26`, gaps: [24, 25, 26],
+                instr: `<p>Complete the summary below.</p><p>Choose <b>ONE WORD ONLY</b> from the passage for each answer.</p><p>Write your answers in boxes 24–26 on your answer sheet.</p>`,
+                html: `<div class="nt"><h3 style="text-align:center">Winners and losers</h3>
+                    <p>For youth soccer players, a key {{24}} is that they should always come away from the game with a positive attitude. In this respect, regardless of the effort the players make, they get some kind of {{25}} at the end of a game. In street soccer, however, players gain resilience because they have to learn to cope with failure. But the outcome of a match isn't remembered for long. In fact, no-one ever keeps a {{26}} of the results of games.</p></div>`
+            }
+        ],
+        exp: {
+            14: {
+                kw: `<b>contrast</b> ... gain experience of playing <b>different positions</b>`, loc: `Section E`,
+                quote: `...young players are assigned a particular role by a better player... Such an assignment <b>runs counter to</b> the idea of youth soccer that <b>every child needs to learn every position</b>...`,
+                vi: `Section E đối chiếu hai cách: street soccer giao cho mỗi người một vai trò phù hợp nhất, còn youth soccer cho mọi trẻ học mọi vị trí. Đáp án: <b>E</b>.`,
+                tip: ``
+            },
+            15: {
+                kw: `examples <b>outside sport</b> ... <b>individual safety</b>`, loc: `Section C`,
+                quote: `Like the 1960s consumer movement which brought <b>seat belts and airbags to cars</b>, the (youth) soccer movement felt like it could create a set of regulations that would protect both the child's body and mind from damage.`,
+                vi: `Dây an toàn và túi khí ô tô là ví dụ ngoài thể thao cho thấy sự chú trọng an toàn cá nhân. Đáp án: <b>C</b>.`,
+                tip: ``
+            },
+            16: {
+                kw: `<b>selection for leadership</b>`, loc: `Section F`,
+                quote: `<b>Positions of responsibility are earned through competition within the team</b>... In youth soccer, however... youngsters are guaranteed their time in the spotlight. Whether it's <b>their turn to be captain</b>...`,
+                vi: `"leadership" = "positions of responsibility", "captain". Section F mô tả hai cách chọn: street soccer phải cạnh tranh để giành vị trí, youth soccer thì lần lượt ai cũng được làm. Đáp án: <b>F</b>.`,
+                tip: ``
+            },
+            17: {
+                kw: `<b>urban changes</b> that discourage street soccer`, loc: `Section B`,
+                quote: `...street soccer is no longer possible. <b>Congested traffic</b> now dominates where games were once played. <b>Parks and open fields are used as hangouts</b> for older teenagers... the requirement... for <b>official permits</b> to use public spaces...`,
+                vi: `Section B liệt kê các thay đổi ở đô thị: giao thông đông đúc, công viên thành chỗ tụ tập, cần giấy phép dùng không gian công cộng. Đáp án: <b>B</b>.`,
+                tip: ``
+            },
+            18: {
+                kw: `<b>lesson that failure teaches</b>`, loc: `Section G`,
+                quote: `<b>Losing a game</b> is a common experience and players learn early on how to handle this. As a result, unlike most youth soccer players, <b>they acquire resilience</b>.`,
+                vi: `"failure" = "losing a game"; bài học là sự kiên cường ("resilience"). Đáp án: <b>G</b>.`,
+                tip: `Section A cũng nhắc "learn from their poor performance", nhưng đó là học kỹ năng, không phải bài học từ thất bại.`
+            },
+            19: {
+                kw: `why youth soccer emphasises the need for <b>coaches</b>`, loc: `Section D`,
+                quote: `They argue that <b>children need to be taught by experts</b>... This need to get ahead brings with it <b>a fear of falling behind that only expert instruction can prevent</b>.`,
+                vi: `"coaches" = "experts", "expert instruction". Lý do: nỗi sợ bị tụt lại phía sau. Đáp án: <b>D</b>.`,
+                tip: ``
+            },
+            20: {
+                kw: `reasons for the <b>popularity</b> of street soccer`, loc: `Section A`,
+                quote: `There are many reasons for the widespread popularity of street soccer... <b>no large space is needed, and goal posts, corner markers, and marked lines... are typically absent</b>... it... <b>does not necessarily require standard 11-a-side teams</b> or fixed playing positions.`,
+                vi: `Hai lý do được nêu: không cần sân bãi, trang thiết bị phức tạp (C) và đội không nhất thiết phải đủ 11 người (E). Đáp án: <b>C, E</b>.`,
+                opts: {
+                    A: `Bài không nhắc tới cầu thủ nổi tiếng nào.`,
+                    B: `Độ tuổi bắt đầu (4 tuổi) được nhắc ở Section D nhưng là của youth soccer.`,
+                    C: `"no large space is needed, and goal posts... are typically absent" = không cần cơ sở vật chất phức tạp.`,
+                    D: `Bài nói người chơi học từ thất bại, không nói họ không bị chỉ trích.`,
+                    E: `"does not necessarily require standard 11-a-side teams" = số người mỗi đội có thể thay đổi.`
+                },
+                tip: ``
+            },
+            22: {
+                kw: `<b>results</b> of the 1960s parenting style ... Franklin Foer`, loc: `Section C`,
+                quote: `Soccer leagues... handed out <b>'participation' prizes to every player</b>, no matter how few games his (or her) team won... some youth leagues <b>prohibited heading the ball altogether</b>.`,
+                vi: `Hai hệ quả: trao giải "tham gia" cho mọi cầu thủ (D) và cấm đánh đầu, tức luật chơi hạn chế hơn (B). Đáp án: <b>B, D</b>.`,
+                opts: {
+                    A: `Bài không nói chi phí tham gia tăng.`,
+                    B: `"prohibited heading the ball altogether" = luật chơi hạn chế hơn.`,
+                    C: `Bài không nói số trẻ tham gia giảm.`,
+                    D: `"'participation' prizes to every player, no matter how few games... won" = được thưởng chỉ vì tham gia.`,
+                    E: `Bài chỉ nói có cả một ngành sản xuất mũ bảo hộ ra đời, không nói gì về quảng cáo nhắm vào phụ huynh.`
+                },
+                tip: ``
+            },
+            24: {
+                kw: `a <b>key</b> ... always come away ... <b>positive</b>`, loc: `Section G, câu 2–3`,
+                quote: `'Everyone's a winner; no one's a loser' is <b>a guiding principle</b> of youth soccer. This ensures each individual <b>goes away positive</b> about themselves.`,
+                vi: `"a key ___" = "a guiding principle"; "come away... positive" = "goes away positive". Đáp án: <b>principle</b>.`,
+                tip: ``
+            },
+            25: {
+                kw: `<b>regardless of the effort</b> ... get some kind of ...`, loc: `Section G, câu 6`,
+                quote: `Since <b>giving less than your best receives the same reward as giving your best</b>, why go to any extra effort?`,
+                vi: `"regardless of the effort" = cố hết sức hay không ("less than your best" / "your best") thì đều nhận cùng một phần thưởng. Đáp án: <b>reward</b>.`,
+                tip: `"prizes" (Section C) là bẫy: phần thưởng tham gia ở đó được trao "no matter how few games... won", tức không phụ thuộc kết quả, không phải nỗ lực. Bản tóm tắt cũng chỉ lấy thông tin từ Section G, và mạo từ "some kind of" đi tự nhiên hơn với danh từ số ít.`
+            },
+            26: {
+                kw: `no-one ever <b>keeps a</b> ... of the results`, loc: `Section G, cuối đoạn`,
+                quote: `A further difference... is that in street soccer <b>a formal record is not kept</b>. You can lose one day and win the next. The results are only temporary...`,
+                vi: `"no-one ever keeps a ___" = "a formal record is not kept". Đáp án: <b>record</b>.`,
+                tip: ``
+            }
+        }
+    };
+
+    // ================== ENGINE ==================
+    const NUMS = [];
+    const blockOf = {};
+    TEST.blocks.forEach(b => {
+        const ns = (b.type === 'notes' || b.type === 'dragnotes') ? b.gaps : b.type === 'multi' ? b.nums : b.items.map(i => i.n);
+        ns.forEach(n => { NUMS.push(n); blockOf[n] = b; });
+    });
+    NUMS.sort((a, b) => a - b);
+    const TOTAL = NUMS.length;
+
+    const emptyUser = () => { const u = {}; NUMS.forEach(n => u[n] = ""); return u; };
+    let user = emptyUser();
+    let submitted = false;
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isGap = n => blockOf[n].type === 'notes';
+    const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+    function isCorrect(n) {
+        const v = user[n];
+        if (!v) return false;
+        if (blockOf[n].type === 'multi') return blockOf[n].correct.includes(v);
+        const a = TEST.answers[n];
+        return Array.isArray(a) ? a.map(norm).includes(norm(v)) : v === a;
+    }
+    function label(n, v) {
+        const b = blockOf[n];
+        if (!v) return '(bỏ trống)';
+        return b.labels && b.labels[v] ? `${esc(v)} (${b.labels[v]})` : esc(v);
+    }
+    const correctVal = n => Array.isArray(TEST.answers[n]) ? TEST.answers[n][0] : TEST.answers[n];
+
+    function gap(n) {
+        return `<input type="text" class="gap" id="inp-${n}" placeholder="${n}" autocomplete="off" spellcheck="false" value="${esc(user[n])}" ${submitted ? 'disabled' : ''}>`;
+    }
+
+    function expHtml(n) {
+        const e = TEST.exp[n], ok = isCorrect(n);
+        let h = `<div class="verdict">${ok ? '✓ Đúng' : '✗ Sai'} | Câu ${n}: Bạn trả lời: <u>${label(n, user[n])}</u> | Đáp án: <u>${label(n, correctVal(n))}</u></div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        h += `<p><b>📍 Vị trí:</b> ${e.loc}</p><div class="quote">${e.quote}</div><p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${L === correctVal(n) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    function multiExp(b, sel, cnt) {
+        const e = TEST.exp[b.nums[0]];
+        let h = `<div class="verdict">${cnt === b.correct.length ? '✓ Đúng' : cnt ? '◐ Đúng một phần' : '✗ Sai'} | Câu ${b.nums[0]}–${b.nums[b.nums.length - 1]}: Bạn chọn: <u>${sel.length ? sel.slice().sort().join(', ') : '(bỏ trống)'}</u> | Đáp án: <u>${b.correct.join(', ')}</u> (đúng ${cnt}/${b.correct.length})</div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        if (e.loc) h += `<p><b>📍 Vị trí:</b> ${e.loc}</p>`;
+        if (e.quote) h += `<div class="quote">${e.quote}</div>`;
+        if (e.vi) h += `<p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${b.correct.includes(L) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    let dnPick = null;
+    function rerenderKeep() {
+        const qp = document.getElementById('quizPanel'), y = qp.scrollTop;
+        renderQuiz(); qp.scrollTop = y;
+    }
+
+    function renderBlock(b) {
+        const dis = submitted ? 'disabled' : '';
+        let h = `<div class="q-block"><h2>${b.title}</h2><div class="q-instr">${b.instr}</div>`;
+        if (b.type === 'radio') {
+            if (b.prompt) h += `<div class="mc-question">${b.prompt}</div>`;
+            for (const it of b.items) {
+                const opts = it.options || b.options;
+                h += `<div class="tf-item" id="q-${it.n}">
+                    <div class="tf-stmt"><b>${it.n}</b>${it.text}</div>
+                    <div class="tf-options">
+                        ${opts.map(o => `<label data-val="${o.v}"><input type="radio" name="q${it.n}" value="${o.v}" ${user[it.n] === o.v ? 'checked' : ''} ${dis}> ${o.label}</label>`).join('')}
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        } else if (b.type === 'notes') {
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => `<span id="q-${n}">${gap(+n)}</span>`)}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'multi') {
+            const chosen = b.nums.map(k => user[k]).filter(Boolean);
+            h += `<div class="tf-item" id="q-${b.nums[0]}"><span id="q-${b.nums[1]}"></span>
+                <div class="tf-stmt">${b.question}</div>
+                <div class="tf-options multi-opts">
+                    ${b.options.map(o => `<label data-val="${o.v}"><input type="checkbox" name="m${b.nums[0]}" value="${o.v}" ${chosen.includes(o.v) ? 'checked' : ''} ${dis}><b>${o.v}</b><span>${o.label}</span></label>`).join('')}
+                </div>
+                <div class="exp" id="exp-${b.nums[0]}"></div>
+            </div>`;
+        } else if (b.type === 'dragnotes') {
+            const used = b.gaps.map(k => user[k]).filter(Boolean);
+            const lab = v => b.options.find(o => o.v === v).label;
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => {
+                const v = user[+n];
+                return `<span class="dz ${v ? 'filled' : ''}" id="q-${n}" data-n="${n}" title="${v ? 'Bấm để xóa' : ''}">${v ? `<b>${v}</b>&nbsp;${lab(v)}` : `<b>${n}</b>`}</span>`;
+            })}</div>`;
+            h += `<div class="list-box dn-list">${b.options.map(o => `<span class="dn-chip ${used.includes(o.v) ? 'used' : ''}" draggable="${!submitted}" data-v="${o.v}"><b>${o.v}</b>&nbsp;${o.label}</span>`).join('')}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'grid') {
+            h += `<table class="grid-tbl"><thead><tr><th></th>${b.options.map(o => `<th>${o}</th>`).join('')}</tr></thead><tbody>`;
+            for (const it of b.items) {
+                h += `<tr id="q-${it.n}"><td class="grid-q"><b>${it.n}</b> ${it.text}</td>${b.options.map(o => `<td><label data-val="${o}" title="${o}"><input type="radio" name="q${it.n}" value="${o}" aria-label="${it.n} ${o}" ${user[it.n] === o ? 'checked' : ''} ${dis}></label></td>`).join('')}</tr>`;
+            }
+            h += `</tbody></table><div class="notes-exp-title">Giải thích chi tiết câu ${b.items[0].n}–${b.items[b.items.length - 1].n}</div>`;
+            h += b.items.map(it => `<div class="exp" id="exp-${it.n}"></div>`).join('');
+        } else if (b.type === 'select') {
+            if (b.listHtml) h += `<div class="list-box">${b.listHtml}</div>`;
+            for (const it of b.items) {
+                h += `<div class="sel-item" id="q-${it.n}">
+                    <div class="sel-row"><b>${it.n}</b><span>${it.text}</span>
+                        <select id="sel-${it.n}" aria-label="Question ${it.n}" ${dis}>
+                            <option value=""></option>
+                            ${b.options.map(o => `<option value="${o}" ${user[it.n] === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        }
+        return h + `</div>`;
+    }
+
+    function renderQuiz() {
+        document.getElementById('quiz-container').innerHTML =
+            TEST.blocks.map(renderBlock).join('') +
+            `<button class="btn-submit" id="submitQuizBtn" style="width:100%;padding:12px" ${submitted ? 'disabled' : ''}>Nộp bài và xem giải thích</button>`;
+
+        NUMS.forEach(n => {
+            const b = blockOf[n];
+            if (b.type === 'notes') {
+                document.getElementById(`inp-${n}`).addEventListener('input', e => { user[n] = e.target.value.trim(); updateNav(); });
+            } else if (b.type === 'dragnotes') {
+                if (n !== b.gaps[0] || submitted) return;
+                const put = (k, v) => { b.gaps.forEach(g => { if (user[g] === v) user[g] = ""; }); user[k] = v; dnPick = null; rerenderKeep(); };
+                const blk = document.getElementById(`q-${b.gaps[0]}`).closest('.q-block');
+                blk.querySelectorAll('.dn-chip').forEach(c => {
+                    c.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', c.dataset.v); c.classList.add('dragging'); });
+                    c.addEventListener('dragend', () => c.classList.remove('dragging'));
+                    c.addEventListener('click', () => { dnPick = dnPick === c.dataset.v ? null : c.dataset.v; blk.querySelectorAll('.dn-chip').forEach(x => x.classList.toggle('picked', x.dataset.v === dnPick)); });
+                });
+                b.gaps.forEach(k => {
+                    const z = document.getElementById(`q-${k}`);
+                    z.addEventListener('dragover', ev => { ev.preventDefault(); z.classList.add('over'); });
+                    z.addEventListener('dragleave', () => z.classList.remove('over'));
+                    z.addEventListener('drop', ev => { ev.preventDefault(); const v = ev.dataTransfer.getData('text/plain'); if (v) put(k, v); });
+                    z.addEventListener('click', () => { if (dnPick) put(k, dnPick); else if (user[k]) { user[k] = ""; rerenderKeep(); } });
+                });
+            } else if (b.type === 'multi') {
+                if (n !== b.nums[0]) return;
+                const boxes = [...document.querySelectorAll(`input[name="m${n}"]`)];
+                boxes.forEach(cb => cb.addEventListener('change', () => {
+                    let sel = boxes.filter(c => c.checked).map(c => c.value);
+                    if (sel.length > b.nums.length) { cb.checked = false; sel = sel.filter(v => v !== cb.value); }
+                    b.nums.forEach((k, i) => user[k] = sel[i] || "");
+                    updateNav();
+                }));
+            } else if (b.type === 'select') {
+                document.getElementById(`sel-${n}`).addEventListener('change', e => { user[n] = e.target.value; updateNav(); });
+            } else {
+                document.querySelectorAll(`input[name="q${n}"]`).forEach(r => r.addEventListener('change', e => {
+                    if (e.target.checked) user[n] = e.target.value;
+                    updateNav();
+                }));
+            }
+        });
+        document.getElementById('submitQuizBtn').addEventListener('click', evaluateQuiz);
+        updateNav();
+    }
+
+    function buildNav() {
+        const nav = document.getElementById('navPart');
+        nav.innerHTML = `<span>Part ${TEST.part}</span>` + NUMS.map(n => `<button class="nav-num" id="nav-${n}" data-q="${n}">${n}</button>`).join('');
+        nav.querySelectorAll('.nav-num').forEach(btn => btn.addEventListener('click', () => {
+            const n = +btn.dataset.q;
+            const el = document.getElementById(`q-${n}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = document.getElementById(`inp-${n}`) || document.getElementById(`sel-${n}`);
+            if (inp && !submitted) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+        }));
+    }
+
+    function updateNav() {
+        NUMS.forEach(n => {
+            const b = document.getElementById(`nav-${n}`);
+            b.className = 'nav-num';
+            if (submitted) b.classList.add(isCorrect(n) ? 'correct' : 'wrong');
+            else if (user[n]) b.classList.add('answered');
+        });
+    }
+
+    function evaluateQuiz() {
+        if (submitted) return;
+        const blanks = NUMS.filter(n => !user[n]).length;
+        if (blanks > 0 && !confirm(`Bạn còn ${blanks} câu chưa trả lời. Vẫn nộp bài?`)) return;
+
+        submitted = true;
+        let score = 0;
+        TEST.blocks.filter(b => b.type === 'multi').forEach(b => {
+            const sel = b.nums.map(k => user[k]).filter(Boolean);
+            const hits = sel.filter(v => b.correct.includes(v)), miss = sel.filter(v => !b.correct.includes(v));
+            const ordered = [...hits, ...miss];
+            b.nums.forEach((k, i) => user[k] = ordered[i] || "");
+        });
+        NUMS.forEach(n => {
+            const ok = isCorrect(n);
+            if (ok) score++;
+            const mb = blockOf[n];
+            if (mb.type === 'multi') {
+                if (n !== mb.nums[0]) return;
+                const sel = mb.nums.map(k => user[k]).filter(Boolean);
+                const cnt = sel.filter(v => mb.correct.includes(v)).length;
+                const box = document.getElementById(`exp-${n}`);
+                box.innerHTML = multiExp(mb, sel, cnt);
+                box.className = `exp show ${cnt === mb.correct.length ? 'ok' : 'bad'}`;
+                document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                    if (mb.correct.includes(l.dataset.val)) l.classList.add('is-correct');
+                    else if (sel.includes(l.dataset.val)) l.classList.add('is-wrong');
+                });
+                return;
+            }
+            const box = document.getElementById(`exp-${n}`);
+            box.innerHTML = expHtml(n);
+            box.className = `exp show ${ok ? 'ok' : 'bad'}`;
+            const t = blockOf[n].type;
+            if (t === 'notes') document.getElementById(`inp-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'dragnotes') document.getElementById(`q-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'select') document.getElementById(`sel-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                if (l.dataset.val === correctVal(n)) l.classList.add('is-correct');
+                else if (l.dataset.val === user[n]) l.classList.add('is-wrong');
+            });
+        });
+        document.querySelectorAll('.notes-exp-title').forEach(x => x.classList.add('show'));
+        document.querySelectorAll('.quiz-panel input, .quiz-panel select').forEach(el => el.disabled = true);
+        document.getElementById('submitQuizBtn').disabled = true;
+        document.getElementById('navSubmitBtn').disabled = true;
+        document.getElementById('scoreDisplay').innerText = `${score} / ${TOTAL}`;
+
+        const summary = document.getElementById('summary');
+        summary.innerHTML = `<b>Kết quả: ${score}/${TOTAL} câu đúng.</b>`;
+        summary.classList.add('show');
+        document.getElementById('quizPanel').scrollTo({ top: 0, behavior: 'smooth' });
+        updateNav();
+    }
+
+    function resetAll() {
+        clearAllHighlights();
+        submitted = false;
+        user = emptyUser();
+        document.getElementById('scoreDisplay').innerText = `0 / ${TOTAL}`;
+        document.getElementById('summary').classList.remove('show');
+        document.getElementById('navSubmitBtn').disabled = false;
+        renderQuiz();
+        document.getElementById('quizPanel').scrollTo({ top: 0 });
+    }
+
+    // ---------- HIGHLIGHT & NOTES (giống IELTS trên máy tính) ----------
+    const hl = { notes: {}, seq: 0 };
+    const hlMenu = document.getElementById('hlMenu');
+    const notePop = document.getElementById('notePop');
+    let pendingRange = null, activeId = null, noteId = null;
+
+    function hlRoot(node) {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        if (!el || el.closest('input, textarea, button, .hl-menu, .note-pop, .navbar, .topbar')) return null;
+        return el.closest('.reading-panel, .quiz-panel');
+    }
+
+    function wrapRange(range, id) {
+        let root = range.commonAncestorContainer;
+        if (root.nodeType !== 1) root = root.parentNode;
+        const nodes = [];
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: n => (range.intersectsNode(n) && n.nodeValue.trim() &&
+                !n.parentElement.closest('input, textarea, button, script, style'))
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        if (root.nodeType === 3 && range.intersectsNode(root)) nodes.push(root);
+        let made = 0;
+        nodes.forEach(n => {
+            const start = n === range.startContainer ? range.startOffset : 0;
+            const end = n === range.endContainer ? range.endOffset : n.length;
+            if (start >= end) return;
+            if (end < n.length) n.splitText(end);
+            const target = start > 0 ? n.splitText(start) : n;
+            if (!target.nodeValue.trim()) return;
+            const m = document.createElement('mark');
+            m.className = 'hl';
+            m.dataset.id = id;
+            target.parentNode.insertBefore(m, target);
+            m.appendChild(target);
+            made++;
+        });
+        return made;
+    }
+
+    const marksOf = id => document.querySelectorAll(`mark.hl[data-id="${id}"]`);
+
+    function unwrap(id) {
+        marksOf(id).forEach(m => {
+            const p = m.parentNode;
+            while (m.firstChild) p.insertBefore(m.firstChild, m);
+            p.removeChild(m);
+            p.normalize();
+        });
+        delete hl.notes[id];
+    }
+
+    function clearAllHighlights() {
+        [...new Set([...document.querySelectorAll('mark.hl')].map(m => m.dataset.id))].forEach(unwrap);
+        hl.notes = {};
+    }
+
+    function refreshNote(id) {
+        const marks = marksOf(id);
+        const txt = hl.notes[id];
+        marks.forEach((m, k) => {
+            m.classList.toggle('has-note', !!txt);
+            m.classList.toggle('note-end', !!txt && k === marks.length - 1);
+            if (txt) m.title = txt; else m.removeAttribute('title');
+        });
+    }
+
+    function place(el, x, y) {
+        el.style.display = 'block';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = Math.max(6, Math.min(x - w / 2, innerWidth - w - 6)) + 'px';
+        el.style.top = Math.max(6, Math.min(y + h > innerHeight - 6 ? y - h - 30 : y, innerHeight - h - 6)) + 'px';
+    }
+
+    function showMenu(x, y, mode) {
+        hlMenu.innerHTML = mode === 'new'
+            ? `<button data-a="hl">Highlight</button><button data-a="note">Notes</button>`
+            : `<button data-a="note">${hl.notes[activeId] ? 'Edit note' : 'Notes'}</button><button data-a="clear">Clear</button><button data-a="clearall">Clear all</button>`;
+        place(hlMenu, x, y);
+    }
+    const hideMenu = () => { hlMenu.style.display = 'none'; };
+    const hideNote = () => { notePop.style.display = 'none'; noteId = null; };
+
+    function openNote(id) {
+        noteId = id;
+        const marks = marksOf(id);
+        if (!marks.length) return;
+        const quote = [...marks].map(m => m.textContent).join(' ');
+        document.getElementById('npQuote').textContent = '"' + (quote.length > 90 ? quote.slice(0, 90) + '…' : quote) + '"';
+        document.getElementById('npText').value = hl.notes[id] || '';
+        const r = marks[marks.length - 1].getBoundingClientRect();
+        place(notePop, r.left + r.width / 2, r.bottom + 8);
+        document.getElementById('npText').focus();
+    }
+
+    function handlePointer(e) {
+        if (e.target.closest && e.target.closest('.hl-menu, .note-pop')) return false;
+        const sel = getSelection();
+        if (sel.rangeCount && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const r1 = hlRoot(range.startContainer), r2 = hlRoot(range.endContainer);
+            if (r1 && r1 === r2 && range.toString().trim()) {
+                pendingRange = range.cloneRange();
+                const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight);
+                const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+                const x = e.clientX ?? rect.right, y = e.clientY != null ? Math.max(e.clientY, rect.bottom) : rect.bottom;
+                showMenu(x, Math.min(y, innerHeight - 10) + 8, 'new');
+                return true;
+            }
+        }
+        const mark = e.target.closest && e.target.closest('mark.hl');
+        if (mark) {
+            activeId = mark.dataset.id;
+            const x = e.clientX ?? mark.getBoundingClientRect().left;
+            const y = e.clientY ?? mark.getBoundingClientRect().bottom;
+            showMenu(x, y + 12, 'existing');
+            return true;
+        }
+        hideMenu();
+        return false;
+    }
+
+    document.addEventListener('mouseup', e => setTimeout(() => handlePointer(e), 0));
+    document.addEventListener('touchend', e => setTimeout(() => handlePointer({
+        target: e.target,
+        clientX: e.changedTouches[0]?.clientX,
+        clientY: e.changedTouches[0]?.clientY
+    }), 250));
+    document.addEventListener('contextmenu', e => {
+        const inMark = e.target.closest && e.target.closest('mark.hl');
+        const sel = getSelection();
+        if (inMark || (!sel.isCollapsed && hlRoot(sel.anchorNode))) e.preventDefault();
+    });
+    document.addEventListener('mousedown', e => {
+        if (!e.target.closest('.note-pop') && notePop.style.display === 'block') hideNote();
+    });
+
+    hlMenu.addEventListener('mousedown', e => e.preventDefault());
+    hlMenu.addEventListener('click', e => {
+        const a = e.target.dataset.a;
+        if (!a) return;
+        if (a === 'hl' || (a === 'note' && pendingRange && hlMenu.querySelector('[data-a="hl"]'))) {
+            const id = 'h' + (++hl.seq);
+            if (wrapRange(pendingRange, id)) {
+                getSelection().removeAllRanges();
+                if (a === 'note') { hideMenu(); openNote(id); return; }
+            }
+        } else if (a === 'note') {
+            hideMenu(); openNote(activeId); return;
+        } else if (a === 'clear') {
+            unwrap(activeId);
+        } else if (a === 'clearall') {
+            clearAllHighlights();
+        }
+        pendingRange = null;
+        hideMenu();
+    });
+
+    document.getElementById('npSave').addEventListener('click', () => {
+        const t = document.getElementById('npText').value.trim();
+        if (t) hl.notes[noteId] = t; else delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npDelete').addEventListener('click', () => {
+        delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npCancel').addEventListener('click', hideNote);
+    document.querySelectorAll('.reading-panel, .quiz-panel').forEach(p => p.addEventListener('scroll', () => { hideMenu(); hideNote(); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideMenu(); hideNote(); } });
+
+
+    document.getElementById('resetQuizBtn').addEventListener('click', resetAll);
+    document.getElementById('navSubmitBtn').addEventListener('click', evaluateQuiz);
+    buildNav();
+    renderQuiz();
+</script>
+</body>
+</html>
